@@ -1141,7 +1141,7 @@
         "en": "Blinking dot",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Gray",
       },
       "speed": 0,
@@ -1915,7 +1915,7 @@
         "en": "Shrieker mushroom patch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Light Red",
       },
       "speed": 0,
@@ -2264,7 +2264,7 @@
         "en": "Yellow mushroom patch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Yellow",
       },
       "speed": 0,
@@ -3364,7 +3364,7 @@
         "en": "Spotted mushroom patch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Orange",
       },
       "speed": 0,
@@ -4978,7 +4978,7 @@
         "en": "Purple mushroom patch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Violet",
       },
       "speed": 0,
@@ -6735,7 +6735,7 @@
         "en": "Space monster",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Black",
       },
       "speed": 0,
@@ -8699,7 +8699,7 @@
         "en": "Clear mushroom patch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "White",
       },
       "speed": 5,
@@ -8744,7 +8744,7 @@
         "en": "Quiver slot",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Light Brown",
       },
       "speed": 10,
@@ -11901,7 +11901,7 @@
         "en": "Lurker",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "White",
       },
       "speed": 0,
@@ -12851,7 +12851,7 @@
         "en": "Magic mushroom patch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Light Blue",
       },
       "speed": 20,
@@ -16204,7 +16204,7 @@
         "en": "Landmine",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "White",
       },
       "speed": 0,
@@ -19441,7 +19441,7 @@
         "en": "It",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Light Gray",
       },
       "speed": 0,
@@ -21208,7 +21208,7 @@
         "en": "Flamer of Tzeentch",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Light Red",
       },
       "speed": 0,
@@ -21901,7 +21901,7 @@
         "en": "Corpser",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Green",
       },
       "speed": 2,
@@ -23183,7 +23183,7 @@
         "en": "Chaos tile",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Violet",
       },
       "speed": 10,
@@ -24825,7 +24825,7 @@
         "en": "Memory moss",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Blue",
       },
       "speed": 0,
@@ -29748,7 +29748,7 @@
         "en": "Trapper",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "White",
       },
       "speed": 10,
@@ -29863,7 +29863,7 @@
         "en": "Time bomb",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "White",
       },
       "speed": 20,
@@ -37324,7 +37324,7 @@
         "en": "Colour out of space",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Violet",
       },
       "speed": 10,
@@ -46955,7 +46955,7 @@
         "en": "Null the Living Void",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Black",
       },
       "speed": 15,
@@ -52347,7 +52347,7 @@
         "en": "Quantum dot",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Violet",
       },
       "speed": 0,
@@ -52709,7 +52709,7 @@
         "en": "Behinder",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Black",
       },
       "speed": 15,
@@ -54215,7 +54215,7 @@
         "en": "Bouncing mine",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Light Blue",
       },
       "speed": 10,
@@ -55087,7 +55087,7 @@
         "en": "Chaos mushroom",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Green",
       },
       "speed": 10,
@@ -56220,7 +56220,7 @@
         "en": "Goomba",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Light Brown",
       },
       "speed": 0,
@@ -58807,7 +58807,7 @@
         "en": "Slime Mold",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Green",
       },
       "speed": -5,
@@ -66085,7 +66085,7 @@
         "en": "Flying Spaghetti Monster",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Yellow",
       },
       "speed": 15,
@@ -78237,7 +78237,7 @@
         "en": "Point P",
       },
       "symbol": {
-        "character": ".",
+        "character": ";",
         "color": "Violet",
       },
       "speed": 30,
@@ -86553,7 +86553,7 @@
         "en": "Lv.99 Blinking dot",
       },
       "symbol": {
-        "character": ",",
+        "character": "m",
         "color": "Gray",
       },
       "speed": 99,

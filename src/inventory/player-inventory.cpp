@@ -269,19 +269,8 @@ void carry(PlayerType *player_ptr, bool pickup)
     DeferredUpdateRequests::get_instance().set_flag(StatusRecalculatingFlag::MONSTER_STATUSES);
     handle_stuff(player_ptr);
     const auto &grid = player_ptr->current_floor_ptr->grid_array[player_ptr->y][player_ptr->x];
-    autopick_pickup_items(player_ptr, grid);
 
-    // 自動拾いや拾ったときの鑑定で自動破壊の印が付いたアイテムを、拾う候補を数える前に壊す。
-    // carry() は移動のコマンドからだけ呼ばれ、所持品の番号を持たない。
-    update_inventory_arrangement(player_ptr);
-
-    if (!grid.o_idx_list.empty()) {
-        disturb(player_ptr, false, false);
-    }
-
-    py_pickup_all_golds_on_floor(player_ptr, grid);
-
-    /*Pseudo-ID everything on the ground*/
+        /*Pseudo-ID everything on the ground*/
     if (!player_ptr->effects()->confusion().is_active() && !player_ptr->effects()->blindness().is_active()) {
         bool heavy = false;
         switch (player_ptr->pclass) {
@@ -308,7 +297,11 @@ void carry(PlayerType *player_ptr, bool pickup)
             const auto this_o_idx = *it++;
             auto &item = *player_ptr->current_floor_ptr->o_list[this_o_idx];
 
-            if (item.is_equipment()) {
+            if (easy_id) {
+                /*ID on walkover*/
+                identify_item(player_ptr, &item);
+
+            } else if (item.is_equipment()) {
                 item_feel_type feel = (heavy ? pseudo_value_check_heavy(&item) : pseudo_value_check_light(&item));
                 if (feel == FEEL_AVERAGE) {
                     if (item.is_weapon_armour_ammo() || item.bi_key.tval() == ItemKindType::LITE) {
@@ -320,6 +313,18 @@ void carry(PlayerType *player_ptr, bool pickup)
             }
         }
     }
+
+    autopick_pickup_items(player_ptr, grid);
+
+    // 自動拾いや拾ったときの鑑定で自動破壊の印が付いたアイテムを、拾う候補を数える前に壊す。
+    // carry() は移動のコマンドからだけ呼ばれ、所持品の番号を持たない。
+    update_inventory_arrangement(player_ptr);
+
+    if (!grid.o_idx_list.empty()) {
+        disturb(player_ptr, false, false);
+    }
+
+    py_pickup_all_golds_on_floor(player_ptr, grid);
 
     if (easy_floor) {
         py_pickup_floor(player_ptr, pickup);
