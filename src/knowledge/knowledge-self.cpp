@@ -9,6 +9,7 @@
 #include "birth/birth-explanations-table.h"
 #include "core/show-file.h"
 #include "flavor/flavor-describer.h"
+#include "game-option/text-display-options.h"
 #include "info-reader/wilderness-reader.h"
 #include "io-dump/dump-util.h"
 #include "player-info/alignment.h"
@@ -171,7 +172,12 @@ void do_cmd_knowledge_stat(PlayerType *player_ptr)
     fmt::println(fff, _("能力の最大値\n", "Limits of maximum stats\n"));
     for (int v_nr = 0; v_nr < A_MAX; v_nr++) {
         if ((player_ptr->knowledge & KNOW_STAT) || player_ptr->stat_max[v_nr] == player_ptr->stat_max_max[v_nr]) {
-            fmt::println(fff, "{} 18/{}", stat_names[v_nr], player_ptr->stat_max_max[v_nr] - 18);
+            if (show_int_stats) {
+                int s_full = 18 + ((player_ptr->stat_max_max[v_nr] - 18) / 10);
+                fmt::println(fff, "{} {}", stat_names[v_nr], s_full);
+            } else {
+                fmt::println(fff, "{} 18/{}", stat_names[v_nr], player_ptr->stat_max_max[v_nr] - 18);
+            }
         } else {
             fmt::println(fff, "{} ???", stat_names[v_nr]);
         }

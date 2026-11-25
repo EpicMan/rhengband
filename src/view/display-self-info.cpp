@@ -1,6 +1,7 @@
 #include "view/display-self-info.h"
 #include "avatar/avatar.h"
 #include "core/asking-player.h"
+#include "game-option/text-display-options.h"
 #include "io/input-context.h"
 #include "player-info/alignment.h"
 #include "player-info/race-info.h"
@@ -27,6 +28,10 @@ void display_max_base_status(PlayerType *player_ptr, self_info_type *self_ptr)
     self_ptr->info_list.emplace_back(_("能力の最大値", "Limits of maximum stats"));
     for (int v_nr = 0; v_nr < A_MAX; v_nr++) {
         auto stat = fmt::format("{} 18/{}", stat_names[v_nr], player_ptr->stat_max_max[v_nr] - 18);
+        if (show_int_stats) {
+            int value = 18 + ((player_ptr->stat_max_max[v_nr] - 18) / 10);
+            stat = fmt::format("{} {}", stat_names[v_nr], value);
+        }
         self_ptr->info_list.push_back(std::move(stat));
     }
 }

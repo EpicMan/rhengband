@@ -16,6 +16,7 @@
 #include "floor/floor-save.h"
 #include "floor/floor-util.h"
 #include "game-option/birth-options.h"
+#include "game-option/text-display-options.h"
 #include "grid/grid.h"
 #include "inventory/inventory-slot-types.h"
 #include "io/input-context.h"
@@ -2896,17 +2897,28 @@ void check_experience(PlayerType *player_ptr)
  */
 std::string cnv_stat(int val)
 {
-    if (val <= 18) {
-        return fmt::format("    {:2}", val);
-    }
-
-    int bonus = (val - 18);
-    if (bonus >= 220) {
-        return "18/***";
-    } else if (bonus >= 100) {
-        return fmt::format("18/{:03}", bonus);
+    if (show_int_stats) {
+        if (val <= 18) {
+            return fmt::format("    {:2}", val);
+        } else if (val >= 238) { /* 18+220 AKA 40 */
+            return "  *40*";
+        } else {
+            int bonus_full = 18 + (val - 18) / 10;
+            return fmt::format("    {:2}", bonus_full);
+        }
     } else {
-        return fmt::format(" 18/{:02}", bonus);
+        if (val <= 18) {
+            return fmt::format("    {:2}", val);
+        }
+
+        int bonus = (val - 18);
+        if (bonus >= 220) {
+            return "18/***";
+        } else if (bonus >= 100) {
+            return fmt::format("18/{:03}", bonus);
+        } else {
+            return fmt::format(" 18/{:02}", bonus);
+        }    
     }
 }
 

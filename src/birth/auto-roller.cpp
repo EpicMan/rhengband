@@ -4,6 +4,7 @@
 #include "cmd-io/cmd-gameoption.h"
 #include "core/asking-player.h"
 #include "game-option/game-option-page.h"
+#include "game-option/text-display-options.h"
 #include "io/input-context.h"
 #include "locale/japanese.h"
 #include "main/sound-of-music.h"
@@ -175,7 +176,12 @@ static std::string cursor_of_adjusted_stat(const int *cval, int cs)
     auto m = adjust_stat(17, j);
     std::string maxv;
     if (m > 18) {
-        maxv = fmt::format("18/{:02}", (m - 18));
+        if (show_int_stats) {
+            int s_full = 18 + ((m - 18) / 10);
+            maxv = fmt::format("   {}", s_full);
+        } else {
+            maxv = fmt::format("18/{:02}", (m - 18));
+        }
     } else {
         maxv = fmt::format("{:2}", m);
     }
@@ -183,7 +189,12 @@ static std::string cursor_of_adjusted_stat(const int *cval, int cs)
     m = adjust_stat(cval[cs], j);
     std::string inp;
     if (m > 18) {
-        inp = fmt::format("18/{:02}", (m - 18));
+        if (show_int_stats) {
+            int s_full = 18 + ((m - 18) / 10);
+            maxv = fmt::format("   {}", s_full);
+        } else {
+            inp = fmt::format("18/{:02}", (m - 18));
+        }
     } else {
         inp = fmt::format("{:2}", m);
     }

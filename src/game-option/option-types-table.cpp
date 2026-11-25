@@ -183,7 +183,9 @@ const std::vector<GameOption> option_info = validate_option_info({
 
     { &show_actual_value, true, GameOptionType::SHOW_ACTUAL_VALUE, "show_actual_value", _("技能値等に実値を並記する", "Show actual values of skills or etc."), GameOptionPage::TEXT },
 
-    { &show_lore_summary, true, GameOptionType::SHOW_LORE_SUMMARY, "show_lore_summary", _("モンスターの思い出を要約表記にする", " Show a summary of monster lore."), GameOptionPage::TEXT },
+    { &show_lore_summary, true, GameOptionType::SHOW_LORE_SUMMARY, "show_lore_summary", _("モンスターの思い出を要約表記にする", "Show a summary of monster lore."), GameOptionPage::TEXT },
+
+    { &show_int_stats, true, GameOptionType::SHOW_INT_STATS, "show_int_stats", _("「18/XXX」の代わりに整数の統計情報を表示する。", "Show integer stats instead of 18/XXX."), GameOptionPage::TEXT },
 
     /*** Game-Play ***/
     { &stack_force_notes, true, GameOptionType::STACK_FORCE_NOTES, "stack_force_notes", _("異なる銘のアイテムをまとめる", "Merge inscriptions when stacking"), GameOptionPage::GAMEPLAY },

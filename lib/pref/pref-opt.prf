@@ -75,6 +75,7 @@ X:show_ammo_no_crit
 X:show_ammo_crit_ratio
 Y:show_actual_value
 X:show_lore_summary
+Y:show_int_stats
 
 ##### Game-Play #####
 
@@ -129,6 +130,8 @@ Y:autoroller
 X:autochara
 Y:powerup_home
 Y:keep_savefile
+X:easy_id
+Y:easy_lore
 
 ##### Easy Object Auto-Destroyer #####
 

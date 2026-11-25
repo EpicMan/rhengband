@@ -5,6 +5,7 @@
 #include "flavor/flavor-describer.h"
 #include "game-option/birth-options.h"
 #include "game-option/game-play-options.h"
+#include "game-option/text-display-options.h"
 #include "info-reader/definition-hash-data.h"
 #include "inventory/inventory-slot-types.h"
 #include "io-dump/player-status-dump.h"
@@ -465,7 +466,12 @@ static void dump_aux_virtues(PlayerType *player_ptr, FILE *fff)
 #endif
     for (auto v_nr = 0; v_nr < A_MAX; v_nr++) {
         if ((player_ptr->knowledge & KNOW_STAT) || player_ptr->stat_max[v_nr] == player_ptr->stat_max_max[v_nr]) {
-            fmt::println(fff, "{} 18/{}", stat_names[v_nr], player_ptr->stat_max_max[v_nr] - 18);
+            if (show_int_stats) {
+                int s_full = 18 + ((player_ptr->stat_max_max[v_nr] - 18) / 10);
+                fmt::println(fff, "{} {}", stat_names[v_nr], s_full);
+            } else {
+                fmt::println(fff, "{} 18/{}", stat_names[v_nr], player_ptr->stat_max_max[v_nr] - 18);
+            }
         } else {
             fmt::println(fff, "{} ???", stat_names[v_nr]);
         }
