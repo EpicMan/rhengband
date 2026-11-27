@@ -405,6 +405,56 @@ void MonsterDamageProcessor::get_exp_from_mon(const MonsterEntity &monster, int 
     gain_exp_64(this->player_ptr, new_exp, new_exp_frac);
 }
 
+void get_exp_from_mon_public(PlayerType *player_ptr, const MonraceDefinition *monrace)
+{
+    if (AngbandSystem::get_instance().is_phase_out()) {
+        return;
+    }
+
+    /*
+     * - Ratio of monster's level to player's level effects
+     * - Varying speed effects
+     * - Get a fraction in proportion of damage point
+     */
+    auto exp_dam = monrace->hit_dice.maxroll() / 2; /* Half experience for pet kills */
+    auto new_exp = monrace->level * speed_to_energy(monrace->speed) * exp_dam;
+    auto new_exp_frac = 0U;
+    auto div_h = 0;
+    auto div_l = (uint)((player_ptr->max_plv + 2) * speed_to_energy(monrace->speed));
+
+    /* Use (average maxhp * 2) as a denominator */
+    int compensation = monrace->misc_flags.has(MonsterMiscType::FORCE_MAXHP) ? monrace->hit_dice.maxroll() * 2 : monrace->hit_dice.floored_expected_value_multiplied_by(2);
+    s64b_mul(&div_h, &div_l, 0, (ironman_nightmare ? 2 : 1) * compensation);
+
+    /* Special penalty in the wilderness */
+    if (!player_ptr->current_floor_ptr->is_underground()) {
+        auto is_dungeon_monster = monrace->wilderness_flags.has_not(MonsterWildernessType::WILD_ONLY);
+        is_dungeon_monster |= monrace->kind_flags.has_not(MonsterKindType::UNIQUE);
+        if (is_dungeon_monster) {
+            s64b_mul(&div_h, &div_l, 0, 5);
+        }
+    }
+
+    /* Do ENERGY_DIVISION first to prevent overflaw */
+    s64b_div(&new_exp, &new_exp_frac, div_h, div_l);
+
+    /* Special penalty for mutiply-monster */
+    if (monrace->misc_flags.has(MonsterMiscType::MULTIPLY) || (monrace->idx == MonraceId::DAWN)) {
+        int monnum_penarty = monrace->r_akills / 400;
+        if (monnum_penarty > 8) {
+            monnum_penarty = 8;
+        }
+
+        while (monnum_penarty--) {
+            /* Divide by 4 */
+            s64b_rshift(&new_exp, &new_exp_frac, 2);
+        }
+    }
+
+    s64b_mul(&new_exp, &new_exp_frac, 0, monrace->mexp);
+    gain_exp_64(player_ptr, new_exp, new_exp_frac);
+}
+
 void MonsterDamageProcessor::set_redraw()
 {
     auto &monster = this->player_ptr->current_floor_ptr->m_list[this->m_idx];

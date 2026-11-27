@@ -37,3 +37,6 @@ private:
     void set_redraw();
     void add_monster_fear();
 };
+
+
+extern void get_exp_from_mon_public(PlayerType *player_ptr, const MonraceDefinition *monrace);

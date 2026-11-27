@@ -8,6 +8,7 @@
 #include "monster-race/monster-kind-mask.h"
 #include "monster-race/race-flags-resistance.h"
 #include "monster-race/race-special-flags.h"
+#include "monster/monster-damage.h"
 #include "monster/monster-describer.h"
 #include "monster/monster-info.h"
 #include "monster/monster-list.h"
@@ -370,6 +371,10 @@ void monster_gain_exp(PlayerType *player_ptr, MONSTER_IDX m_idx, MonraceId monra
     }
 
     monster.exp += new_exp;
+
+    /* Give player partial experience for pet kills */
+    get_exp_from_mon_public(player_ptr, &monrace_defeated);
+
     if (monster.mflag2.has(MonsterConstantFlagType::CHAMELEON)) {
         return;
     }
