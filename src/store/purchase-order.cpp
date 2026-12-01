@@ -291,8 +291,8 @@ void store_purchase(PlayerType *player_ptr, StoreScreen &screen)
     item_new = store_item_to_inventory(player_ptr, &item);
     handle_stuff(player_ptr);
 
-    const auto got_item_name = describe_flavor(player_ptr, *player_ptr->inventory[item_new], 0);
-    msg_print(_("{}({:c})を手に入れた。", "You have {} ({:c})."), got_item_name, index_to_label(item_new));
+    /*const auto got_item_name = describe_flavor(player_ptr, *player_ptr->inventory[item_new], 0);
+    msg_print(_("{}({:c})を手に入れた。", "You have {} ({:c})."), got_item_name, index_to_label(item_new));*/
 
     if (item_store.is_wand_rod()) {
         item_store.pval -= item.pval;
