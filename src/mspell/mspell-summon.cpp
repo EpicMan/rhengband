@@ -52,7 +52,7 @@ static void summon_disturb(PlayerType *player_ptr, int target_type, bool known, 
  * @param m_idx モンスターID
  * @return 召喚可能であればPM_ALLOW_UNIQUEを返す。
  */
-static BIT_FLAGS monster_u_mode(const FloorType &floor, MONSTER_IDX m_idx)
+/* static BIT_FLAGS monster_u_mode(const FloorType &floor, MONSTER_IDX m_idx)
 {
     BIT_FLAGS u_mode = 0L;
     const auto &monster = floor.m_list[m_idx];
@@ -61,7 +61,7 @@ static BIT_FLAGS monster_u_mode(const FloorType &floor, MONSTER_IDX m_idx)
         u_mode |= PM_ALLOW_UNIQUE;
     }
     return u_mode;
-}
+}*/
 
 /*!
  * @brief 救援召喚の通常処理。同シンボルのモンスターを召喚する。 /
@@ -76,7 +76,7 @@ static MONSTER_NUMBER summon_Kin(PlayerType *player_ptr, POSITION y, POSITION x,
 {
     int count = 0;
     for (int k = 0; k < 4; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_KIN, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_KIN, PM_NONE, m_idx) ? 1 : 0;
     }
 
     return count;
@@ -144,24 +144,25 @@ MonsterSpellResult spell_RF6_S_KIN(PlayerType *player_ptr, POSITION y, POSITION 
 {
     auto &floor = *player_ptr->current_floor_ptr;
     const auto &monster = floor.m_list[m_idx];
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
+    DEPTH rlev2 = monster_level_idx(floor, m_idx);
     const auto m_name = monster_name(player_ptr, m_idx);
 
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
     bool known = monster_near_player(floor, m_idx, t_idx);
 
     summon_disturb(player_ptr, target_type, known, see_either);
-
+    //TODO: Check proper levels, summon modes
     decide_summon_kin_caster(player_ptr, m_idx, t_idx, target_type, m_name, known);
     int count = 0;
     switch (monster.r_idx) {
-    case MonraceId::MENELDOR:
-    case MonraceId::GWAIHIR:
-    case MonraceId::THORONDOR:
+    case MonraceId::MENELDOR: /*Lvl 38 > summon lvl 28 */
+    case MonraceId::GWAIHIR: /* Lvl 40 > summon lvl 30*/
+    case MonraceId::THORONDOR: /* Lvl 55 > summon lvl 41*/
         count += summon_EAGLE(player_ptr, y, x, rlev, m_idx);
         break;
     case MonraceId::BULLGATES:
-        count += summon_EDGE(player_ptr, y, x, rlev, m_idx);
+        count += summon_EDGE(player_ptr, y, x, rlev2, m_idx);
         break;
     case MonraceId::SERPENT:
     case MonraceId::ZOMBI_SERPENT:
@@ -189,10 +190,10 @@ MonsterSpellResult spell_RF6_S_KIN(PlayerType *player_ptr, POSITION y, POSITION 
         count += summon_APOCRYPHA(player_ptr, y, x, m_idx);
         break;
     case MonraceId::IMHOTEP:
-        count += summon_PYRAMID(player_ptr, y, x, rlev, m_idx);
+        count += summon_PYRAMID(player_ptr, y, x, rlev2, m_idx);
         break;
     case MonraceId::JOBZ:
-        count += summon_EYE_PHORN(player_ptr, y, x, rlev, m_idx);
+        count += summon_EYE_PHORN(player_ptr, y, x, rlev2, m_idx);
         break;
     case MonraceId::QUEEN_VESPOID:
         count += summon_VESPOID(player_ptr, y, x, rlev, m_idx);
@@ -204,10 +205,10 @@ MonsterSpellResult spell_RF6_S_KIN(PlayerType *player_ptr, POSITION y, POSITION 
         msg_print(_("しかし、誰も来てくれなかった…。", "However, no one answered the call..."));
         break;
     case MonraceId::THUNDERS:
-        count += summon_THUNDERS(player_ptr, y, x, rlev, m_idx);
+        count += summon_THUNDERS(player_ptr, y, x, rlev2, m_idx);
         break;
     case MonraceId::OOTSUKI:
-        count += summon_PLASMA(player_ptr, y, x, rlev, m_idx);
+        count += summon_PLASMA(player_ptr, y, x, rlev2, m_idx);
         break;
     case MonraceId::LAFFEY_II:
         count += summon_LAFFEY_II(player_ptr, Pos2D(y, x), m_idx);
@@ -266,7 +267,7 @@ MonsterSpellResult spell_RF6_S_CYBER(PlayerType *player_ptr, POSITION y, POSITIO
 
     int count = 0;
     if (monster.is_friendly() && mon_to_mon) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_CYBER, (PM_ALLOW_GROUP), m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_CYBER, PM_NONE, m_idx) ? 1 : 0;
     } else {
         count += summon_cyber(player_ptr, y, x, m_idx);
     }
@@ -299,7 +300,7 @@ MonsterSpellResult spell_RF6_S_CYBER(PlayerType *player_ptr, POSITION y, POSITIO
 MonsterSpellResult spell_RF6_S_MONSTER(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -314,11 +315,11 @@ MonsterSpellResult spell_RF6_S_MONSTER(PlayerType *player_ptr, POSITION y, POSIT
     int count = 0;
     for (int k = 0; k < 1; k++) {
         if (mon_to_player) {
-            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, PM_NONE, m_idx) ? 1 : 0;
         }
 
         if (mon_to_mon) {
-            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, (monster_u_mode(floor, m_idx)), m_idx) ? 1 : 0;
+            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, PM_NONE, m_idx) ? 1 : 0;
         }
     }
 
@@ -350,7 +351,7 @@ MonsterSpellResult spell_RF6_S_MONSTER(PlayerType *player_ptr, POSITION y, POSIT
 MonsterSpellResult spell_RF6_S_MONSTERS(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -365,11 +366,11 @@ MonsterSpellResult spell_RF6_S_MONSTERS(PlayerType *player_ptr, POSITION y, POSI
     int count = 0;
     for (auto k = 0; k < S_NUM_6; k++) {
         if (mon_to_player) {
-            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, PM_NONE, m_idx) ? 1 : 0;
         }
 
         if (mon_to_mon) {
-            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, (PM_ALLOW_GROUP | monster_u_mode(floor, m_idx)), m_idx) ? 1 : 0;
+            count += summon_specific(player_ptr, y, x, rlev, SUMMON_NONE, PM_NONE, m_idx) ? 1 : 0;
         }
     }
 
@@ -401,7 +402,7 @@ MonsterSpellResult spell_RF6_S_MONSTERS(PlayerType *player_ptr, POSITION y, POSI
 MonsterSpellResult spell_RF6_S_ANT(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -415,7 +416,7 @@ MonsterSpellResult spell_RF6_S_ANT(PlayerType *player_ptr, POSITION y, POSITION 
 
     int count = 0;
     for (auto k = 0; k < S_NUM_6; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_ANT, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_ANT, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count && mon_to_player) {
@@ -446,7 +447,7 @@ MonsterSpellResult spell_RF6_S_ANT(PlayerType *player_ptr, POSITION y, POSITION 
 MonsterSpellResult spell_RF6_S_SPIDER(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -460,7 +461,7 @@ MonsterSpellResult spell_RF6_S_SPIDER(PlayerType *player_ptr, POSITION y, POSITI
 
     int count = 0;
     for (auto k = 0; k < S_NUM_6; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_SPIDER, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_SPIDER, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count && mon_to_player) {
@@ -491,7 +492,7 @@ MonsterSpellResult spell_RF6_S_SPIDER(PlayerType *player_ptr, POSITION y, POSITI
 MonsterSpellResult spell_RF6_S_HOUND(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -505,7 +506,7 @@ MonsterSpellResult spell_RF6_S_HOUND(PlayerType *player_ptr, POSITION y, POSITIO
 
     int count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_HOUND, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_HOUND, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count && mon_to_player) {
@@ -536,7 +537,7 @@ MonsterSpellResult spell_RF6_S_HOUND(PlayerType *player_ptr, POSITION y, POSITIO
 MonsterSpellResult spell_RF6_S_HYDRA(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -550,7 +551,7 @@ MonsterSpellResult spell_RF6_S_HYDRA(PlayerType *player_ptr, POSITION y, POSITIO
 
     int count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_HYDRA, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_HYDRA, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count && mon_to_player) {
@@ -581,7 +582,7 @@ MonsterSpellResult spell_RF6_S_HYDRA(PlayerType *player_ptr, POSITION y, POSITIO
 MonsterSpellResult spell_RF6_S_ANGEL(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
     bool known = monster_near_player(floor, m_idx, t_idx);
@@ -596,12 +597,12 @@ MonsterSpellResult spell_RF6_S_ANGEL(PlayerType *player_ptr, POSITION y, POSITIO
     const auto &monrace = monster.get_monrace();
     int num = 1;
     if (monrace.kind_flags.has(MonsterKindType::UNIQUE)) {
-        num += monrace.level / 40;
+        num += monrace.level / 30;
     }
 
     int count = 0;
     for (int k = 0; k < num; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_ANGEL, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_ANGEL, PM_NONE, m_idx) ? 1 : 0;
     }
 
     const auto is_blind = player_ptr->effects()->blindness().is_active();
@@ -639,7 +640,7 @@ MonsterSpellResult spell_RF6_S_ANGEL(PlayerType *player_ptr, POSITION y, POSITIO
 MonsterSpellResult spell_RF6_S_DEMON(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
     bool known = monster_near_player(floor, m_idx, t_idx);
@@ -653,7 +654,7 @@ MonsterSpellResult spell_RF6_S_DEMON(PlayerType *player_ptr, POSITION y, POSITIO
 
     int count = 0;
     for (int k = 0; k < 1; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DEMON, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DEMON, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count) {
@@ -684,7 +685,7 @@ MonsterSpellResult spell_RF6_S_DEMON(PlayerType *player_ptr, POSITION y, POSITIO
 MonsterSpellResult spell_RF6_S_UNDEAD(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
     bool known = monster_near_player(floor, m_idx, t_idx);
@@ -698,7 +699,7 @@ MonsterSpellResult spell_RF6_S_UNDEAD(PlayerType *player_ptr, POSITION y, POSITI
 
     int count = 0;
     for (int k = 0; k < 1; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_UNDEAD, PM_ALLOW_GROUP, m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_UNDEAD, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count) {
@@ -729,7 +730,7 @@ MonsterSpellResult spell_RF6_S_UNDEAD(PlayerType *player_ptr, POSITION y, POSITI
 MonsterSpellResult spell_RF6_S_DRAGON(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -743,11 +744,11 @@ MonsterSpellResult spell_RF6_S_DRAGON(PlayerType *player_ptr, POSITION y, POSITI
 
     int count = 0;
     if (mon_to_player) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DRAGON, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DRAGON, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (mon_to_mon) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DRAGON, (PM_ALLOW_GROUP | monster_u_mode(floor, m_idx)), m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DRAGON, PM_NONE, m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count) {
@@ -779,7 +780,7 @@ MonsterSpellResult spell_RF6_S_HI_UNDEAD(PlayerType *player_ptr, POSITION y, POS
 {
     auto &floor = *player_ptr->current_floor_ptr;
     const auto &monster = floor.m_list[m_idx];
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -799,11 +800,11 @@ MonsterSpellResult spell_RF6_S_HI_UNDEAD(PlayerType *player_ptr, POSITION y, POS
 
         for (auto k = 0; k < S_NUM_6; k++) {
             if (mon_to_player) {
-                count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_UNDEAD, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+                count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_UNDEAD, PM_NONE, m_idx) ? 1 : 0;
             }
 
             if (mon_to_mon) {
-                count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_UNDEAD, (PM_ALLOW_GROUP | monster_u_mode(floor, m_idx)), m_idx) ? 1 : 0;
+                count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_UNDEAD, PM_NONE, m_idx) ? 1 : 0;
             }
         }
     }
@@ -836,7 +837,7 @@ MonsterSpellResult spell_RF6_S_HI_UNDEAD(PlayerType *player_ptr, POSITION y, POS
 MonsterSpellResult spell_RF6_S_HI_DRAGON(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -852,11 +853,11 @@ MonsterSpellResult spell_RF6_S_HI_DRAGON(PlayerType *player_ptr, POSITION y, POS
     int count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
         if (mon_to_player) {
-            count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_DRAGON, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+            count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_DRAGON, PM_NONE, m_idx) ? 1 : 0;
         }
 
         if (mon_to_mon) {
-            count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_DRAGON, (PM_ALLOW_GROUP | monster_u_mode(floor, m_idx)), m_idx) ? 1 : 0;
+            count += summon_specific(player_ptr, y, x, rlev, SUMMON_HI_DRAGON, PM_NONE, m_idx) ? 1 : 0;
         }
     }
 
@@ -888,7 +889,7 @@ MonsterSpellResult spell_RF6_S_HI_DRAGON(PlayerType *player_ptr, POSITION y, POS
 MonsterSpellResult spell_RF6_S_AMBERITES(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    DEPTH rlev = monster_level_idx(floor, m_idx);
+    DEPTH rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     bool mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     bool mon_to_player = (target_type == MONSTER_TO_PLAYER);
     bool see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -903,7 +904,7 @@ MonsterSpellResult spell_RF6_S_AMBERITES(PlayerType *player_ptr, POSITION y, POS
 
     int count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_AMBERITES, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_AMBERITES, (PM_ALLOW_GROUP |     PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count && mon_to_player) {
@@ -951,7 +952,7 @@ MonsterSpellResult spell_RF6_S_UNIQUE(PlayerType *player_ptr, POSITION y, POSITI
     bool uniques_are_summoned = false;
     int count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_UNIQUE, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE), m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_UNIQUE, PM_ALLOW_UNIQUE, m_idx) ? 1 : 0;
     }
 
     if (count) {
@@ -997,7 +998,7 @@ MonsterSpellResult spell_RF6_S_UNIQUE(PlayerType *player_ptr, POSITION y, POSITI
 MonsterSpellResult spell_RF6_S_DEAD_UNIQUE(PlayerType *player_ptr, POSITION y, POSITION x, MONSTER_IDX m_idx, MONSTER_IDX t_idx, int target_type)
 {
     auto &floor = *player_ptr->current_floor_ptr;
-    auto rlev = monster_level_idx(floor, m_idx);
+    auto rlev = monster_level_idx(floor, m_idx) * 3 / 4;
     auto mon_to_mon = (target_type == MONSTER_TO_MONSTER);
     auto mon_to_player = (target_type == MONSTER_TO_PLAYER);
     auto see_either = see_monster(player_ptr, m_idx) || see_monster(player_ptr, t_idx);
@@ -1012,7 +1013,7 @@ MonsterSpellResult spell_RF6_S_DEAD_UNIQUE(PlayerType *player_ptr, POSITION y, P
 
     auto count = 0;
     for (auto k = 0; k < S_NUM_4; k++) {
-        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DEAD_UNIQUE, (PM_ALLOW_GROUP | PM_ALLOW_UNIQUE | PM_CLONE), m_idx) ? 1 : 0;
+        count += summon_specific(player_ptr, y, x, rlev, SUMMON_DEAD_UNIQUE, (PM_ALLOW_UNIQUE | PM_CLONE), m_idx) ? 1 : 0;
     }
 
     if (player_ptr->effects()->blindness().is_active() && count && mon_to_player) {

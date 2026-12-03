@@ -258,7 +258,7 @@ bool summon_kin_player(PlayerType *player_ptr, DEPTH level, POSITION y, POSITION
 int summon_cyber(PlayerType *player_ptr, POSITION y, POSITION x, tl::optional<MONSTER_IDX> summoner_m_idx)
 {
     /* Summoned by a monster */
-    BIT_FLAGS mode = PM_ALLOW_GROUP;
+    BIT_FLAGS mode = PM_NONE;
     const auto &floor = *player_ptr->current_floor_ptr;
     if (summoner_m_idx) {
         const auto &monster = floor.m_list[*summoner_m_idx];
